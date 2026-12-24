@@ -1,6 +1,13 @@
 const SUPABASE_URL = 'https://yrtsrqxuzharuwxioxvr.supabase.co';
 const SUPABASE_KEY = 'sb_publishable_nZhVSz4ykwxTMEU5gvTlyw_4LQsu4Pt';
-const supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+let supabase = null;
+try {
+  if (window.supabase) {
+    supabase = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+  }
+} catch (e) {
+  console.warn('Supabase not available');
+}
 
 const catalog = [
   { type: 'movie', id: 27205, title: 'Inception', poster: 'https://image.tmdb.org/t/p/w500/oYuLEt3zVCKq57qu2F8dT7NIa6f.jpg' },
@@ -13,9 +20,10 @@ const catalog = [
 
 function renderCatalog(items = catalog) {
   const grid = document.getElementById('catalog');
+  if (!grid) return;
   grid.innerHTML = items.map(item => `
     <div class="card" data-type="${item.type}" data-id="${item.id}">
-      <img src="${item.poster}" alt="${item.title}">
+      <img src="${item.poster}" alt="${item.title}" onerror="this.style.display='none'">
       <h3>${item.title}</h3>
     </div>
   `).join('');
@@ -49,20 +57,29 @@ document.getElementById('search-input').addEventListener('input', (e) => {
   renderCatalog(filtered);
 });
 
-// Optional auth / watchlist (localStorage for guests, Supabase for logged-in)
 let user = null;
 
 async function initAuth() {
-  const { data } = await supabase.auth.getSession();
-  user = data.session?.user || null;
-  updateAuthBtn();
+  if (!supabase) return;
+  try {
+    const { data } = await supabase.auth.getSession();
+    user = data.session?.user || null;
+    updateAuthBtn();
+  } catch (e) {
+    console.warn('Auth init failed');
+  }
 }
 
 function updateAuthBtn() {
-  document.getElementById('auth-btn').textContent = user ? 'Déconnexion' : 'Compte';
+  const btn = document.getElementById('auth-btn');
+  if (btn) btn.textContent = user ? 'Déconnexion' : 'Compte';
 }
 
 document.getElementById('auth-btn').addEventListener('click', async () => {
+  if (!supabase) {
+    alert('Auth non disponible');
+    return;
+  }
   if (user) {
     await supabase.auth.signOut();
     user = null;
