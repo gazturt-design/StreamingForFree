@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>StreamingForFree</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header>
+    <h1>StreamingForFree</h1>
+    <nav>
+      <button id="search-btn">Recherche</button>
+      <button id="watchlist-btn">Ma liste</button>
+      <button id="auth-btn">Compte</button>
+    </nav>
+  </header>
+
+  <main>
+    <section id="search-section" class="hidden">
+      <input type="text" id="search-input" placeholder="Rechercher un film ou une série...">
+      <div id="search-results"></div>
+    </section>
+
+    <section id="home">
+      <h2>Populaires</h2>
+      <div id="catalog" class="grid"></div>
+    </section>
+
+    <section id="player-modal" class="hidden">
+      <div class="modal-content">
+        <button id="close-player">×</button>
+        <iframe id="player-frame" allowfullscreen></iframe>
+      </div>
+    </section>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <script src="app.js"></script>
+</body>
+</html>
