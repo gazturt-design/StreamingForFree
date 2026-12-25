@@ -92,7 +92,7 @@ main {
 }
 
 .hidden {
-  display: none;
+  display: none !important;
 }
 
 #player-modal {
